@@ -1,24 +1,24 @@
-# Render reads this file and sets everything up, on its free plan.
+# Render reads this file and sets everything up.
 # The Gemini key is asked for once and stays in Render, never in this repository.
-#
-# The free plan sleeps after 15 idle minutes and then forgets uploads. To keep them, use a paid plan:
-# change "plan: free" to "plan: 0.5c-512mb" and add these lines under it, lined up with "plan":
-#     disk:
-#       name: data
-#       mountPath: /data
-#       sizeGB: 1
+# The disk keeps every upload and decision through restarts and updates.
 services:
   - type: web
     name: invoice-desk
     runtime: docker
     region: singapore
-    plan: free
+    plan: 0.5c-512mb
     healthCheckPath: /healthz
     autoDeployTrigger: commit
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: GEMINI_API_KEY
         sync: false
       - key: DAILY_READS
         value: "300"
+      - key: KEEP_DAYS
+        value: "365"
       - key: NOTICE
         value: Demo. Please use invented invoices only.

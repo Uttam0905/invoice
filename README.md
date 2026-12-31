@@ -11,8 +11,10 @@
 | `app/server.py`, `app/static/` | The web app: `python app/server.py`, then open http://localhost:8000 |
 
 Set `GEMINI_API_KEY` first and run `pip install -r app/requirements.txt`. Word files also need LibreOffice.
+The easiest way to try it is `PS1_app.ipynb` in Google Colab.
+
 ## Hosting
-`Dockerfile` holds the app with everything it needs, and `render.yaml` sets it up on Render: New, Blueprint, choose the repository, enter `GEMINI_API_KEY`. The key lives only in Render.
+`Dockerfile` holds the app with everything it needs, and `render.yaml` sets it up on Render: New, Blueprint, choose the repository, enter `GEMINI_API_KEY`. The key lives only in Render. The paid plan and its disk keep every upload and decision through restarts and updates.
 
 ## The web app
 - **Check:** drop any file. **Review:** what needs a person. **Dashboard:** invoices, purchase orders used here and uploads, each with its original file. **Vendors** and **Purchase orders:** the records every invoice is checked against. **Export:** the Excel, set up the way you want. **Rules:** the limits, checks and assumptions. **Samples** and **Settings** are at the top right.
@@ -24,7 +26,7 @@ Set `GEMINI_API_KEY` first and run `pip install -r app/requirements.txt`. Word f
 - A correction writes its own note, which can be changed before saving.
 - A change to a vendor or bank detail never approves an invoice by itself. A person has to confirm. Every decision and correction can be undone.
 - **Purchase orders** has two tabs: the PO list, and every uploaded invoice with its file. A vendor page shows each of its POs with status and invoices. All files can be downloaded together.
-- Settings can save the whole history as one backup file and restore it later, on any server (`app/backup.py`). A workspace nobody uses is removed after 30 days (`KEEP_DAYS`).
+- Settings can save the whole history as one backup file and restore it later, on any server (`app/backup.py`). A workspace nobody uses is removed after 30 days (`KEEP_DAYS`, 365 on Render).
 - An invoice page shows all seven steps and what each one found.
 - Settings for the server: `GEMINI_API_KEY`, `PORT`, `DATA_DIR`, `DAILY_READS` (documents read per day, 0 for no limit), `CONVERT_AT_ONCE` (1 on a small server), `KEEP_DAYS`, `NOTICE` (a line shown under the upload box).
 
@@ -35,3 +37,12 @@ Set `GEMINI_API_KEY` first and run `pip install -r app/requirements.txt`. Word f
 - Hold means paying could be a mistake or fraud. Review means something is unclear or missing.
 - The same service billed twice for the same month and amount goes to a person.
 - Nothing is ever paid or emailed automatically.
+
+## Tests
+- `testkit/run_pack.py`: all 30 cases with the real AI
+- `testkit/test_rules.py`, `test_process.py`, `test_reader.py`, `stress_test.py`: no key needed (also need pypdf, python-pptx)
+- `testkit/test_actions.py`: random edits, undos and record changes
+- `testkit/test_app.py`: clicks through the web app in Chrome (needs playwright and httpx)
+- `testkit/extra.py`: the 14 later files, including unknown vendors
+- `testkit/test_calc.js`: the automatic sums (`node testkit/test_calc.js`)
+- `testkit/test_blind.py folder`: documents made by someone who hasn't seen the code
